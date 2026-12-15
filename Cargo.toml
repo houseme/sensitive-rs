@@ -29,7 +29,7 @@ serde = { version = "1.0.230", features = ["derive"], optional = true }
 serde_json = { version = "1.0.157", optional = true }
 wasm-bindgen = { version = "0.2.130", optional = true }
 js-sys = { version = "0.3.107", optional = true }
-tokio = { version = "1.54.1", default-features = false, features = ["fs", "io-util", "rt", "rt-multi-thread", "macros"], optional = true }
+tokio = { version = "1.54.2", default-features = false, features = ["fs", "io-util", "rt", "rt-multi-thread", "macros"], optional = true }
 
 [features]
 default = ["std", "parallel"]
