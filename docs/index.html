@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>sensitive-rs — Sensitive word filtering for Rust</title>
+  <meta name="description" content="Detect, validate, and replace sensitive words in English and Chinese with sensitive-rs. Try the interactive playground and get started with Rust, the CLI, or WebAssembly.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="sensitive-rs — Sensitive word filtering for Rust">
+  <meta property="og:description" content="Try English and Chinese word filtering in your browser, then integrate it with Rust, the CLI, or WebAssembly.">
+  <meta property="og:url" content="https://houseme.github.io/sensitive-rs/">
+  <meta property="og:image" content="https://houseme.github.io/sensitive-rs/asset/detective.webp">
+  <meta property="og:image:alt" content="An orange pixel art crab with a magnifying glass.">
+  <link rel="canonical" href="https://houseme.github.io/sensitive-rs/">
+  <link rel="icon" href="asset/crab.svg" type="image/svg+xml">
+  <link rel="preload" href="asset/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="asset/site.css">
+  <script src="asset/site.js" defer></script>
+</head>
+<body id="overview">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15 5V4.5A1.5 1.5 0 0 0 13.5 3h-9A1.5 1.5 0 0 0 3 4.5v9A1.5 1.5 0 0 0 4.5 15H5"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.67 22.61c.58.1.79-.25.79-.56v-2.17c-3.23.7-3.91-1.37-3.91-1.37-.52-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.78 1.19 1.78 1.19 1.04 1.77 2.72 1.26 3.39.96.1-.75.41-1.26.74-1.55-2.58-.29-5.28-1.29-5.28-5.73 0-1.27.45-2.31 1.19-3.12-.12-.3-.51-1.48.12-3.08 0 0 .98-.31 3.19 1.19a11.09 11.09 0 0 1 5.82 0c2.22-1.5 3.19-1.19 3.19-1.19.63 1.6.24 2.78.12 3.08.74.81 1.19 1.85 1.19 3.12 0 4.45-2.71 5.43-5.29 5.72.42.36.78 1.06.78 2.14v3.22c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/>
+    </symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 6 3.5 2 4.5v15c4-1 7-.5 10 1.5 3-2 6-2.5 10-1.5v-15C18 3.5 15 4 12 6Zm0 0v15"/></symbol>
+  </svg>
+
+  <a class="skip" href="#main" data-zh="跳到正文">Skip to content</a>
+  <header class="header">
+    <div class="wrap bar">
+      <a class="brand" href="#overview">
+        <img src="asset/crab.svg" alt="" width="42" height="32">sensitive-rs
+      </a>
+      <nav class="navigation" id="navigation" aria-label="Main" data-zh-label="主导航">
+        <a href="#overview" aria-current="location" data-zh="概览">Overview</a>
+        <a href="#playground" data-zh="在线体验">Playground</a>
+        <a href="#features" data-zh="功能">Features</a>
+        <a href="#quick-start" data-zh="快速开始">Quick start</a>
+        <a href="https://docs.rs/sensitive-rs/"><span data-zh="文档">Docs</span><svg class="icon external"><use href="#external"/></svg></a>
+      </nav>
+      <div class="utilities">
+        <details class="language">
+          <summary>
+            <svg class="icon"><use href="#globe"/></svg><span data-zh="简体中文">English</span>
+            <svg class="icon chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="languages">
+            <button lang="en" aria-pressed="true">English<svg class="icon"><use href="#check"/></svg></button>
+            <button lang="zh-CN" aria-pressed="false">简体中文<svg class="icon"><use href="#check"/></svg></button>
+          </div>
+        </details>
+        <a class="github" href="https://github.com/houseme/sensitive-rs" aria-label="GitHub">
+          <svg class="icon"><use href="#github"/></svg><span>GitHub</span>
+        </a>
+        <button class="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu" data-zh-label="菜单">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="headline">
+      <img class="landscape" src="asset/detective.webp" alt="" width="1536" height="1024" fetchpriority="high">
+      <div class="wrap">
+        <a class="release" href="https://github.com/houseme/sensitive-rs/blob/main/CHANGELOG.md">
+          <span class="version"><svg class="icon" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></svg>v1.3.0</span>
+          <span data-zh="更新日志">Changelog</span><svg class="icon external"><use href="#external"/></svg>
+        </a>
+        <h1 id="headline">
+          <span lang="en">Sensitive word <br>filtering for <em>Rust.</em></span>
+          <span lang="zh-CN">用 <em>Rust</em> 过滤<br>中英文敏感词</span>
+        </h1>
+        <p class="intro" data-zh="用自定义词库查找、校验和替换敏感词。&#10;支持批量处理、流式读取、拼音和形似字识别。">A high-performance Rust library for detecting, validating, and replacing sensitive words in English and Chinese.</p>
+        <div class="hero-actions">
+          <a href="#quick-start" class="primary"><span data-zh="快速开始">Get started</span><svg class="icon"><use href="#arrow"/></svg></a>
+          <button class="command" data-copy="install" aria-label="Copy install command" data-zh-label="复制安装命令">
+            <span class="prompt" aria-hidden="true">$</span><code id="install">cargo add sensitive-rs</code>
+            <svg class="icon"><use href="#copy"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="playground" id="playground" aria-labelledby="play-title">
+      <div class="wrap">
+        <div class="section-bar">
+          <h2 id="play-title">
+            <svg class="pixel" viewBox="0 0 32 28" aria-hidden="true">
+              <path d="M2 2h28v2h2v20h-2v2H2v-2H0V4h2z" fill="#242327"/>
+              <path d="M2 4h28v20H2z" fill="#ff681b"/>
+              <path d="M2 22h28v2H2z" fill="#db3c12"/>
+              <path d="M6 8h3v2h2v2h2v4h-2v2H9v2H6v-3h2v-2h2v-2H8v-2H6zm9 9h10v3H15z" fill="white"/>
+            </svg>
+            <span data-zh="在线体验">Live playground</span>
+          </h2>
+          <div class="modes" role="group" aria-label="Output mode" data-zh-label="输出模式">
+            <button data-mode="highlight" aria-pressed="true">
+              <svg class="icon" viewBox="0 0 24 24"><path d="m9 15-4-4 10-10 6 6-10 10zM6 12l-4 4 4 2 3-3M3 22h18"/></svg>
+              <span data-zh="高亮">Highlight</span>
+            </button>
+            <button data-mode="replace" aria-pressed="false">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M4 8h16l-4-4m4 12H4l4 4"/></svg>
+              <span data-zh="替换">Replace</span>
+            </button>
+            <button data-mode="remove" aria-pressed="false">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M8 20h13M8 20l-5-5a2 2 0 0 1 0-3l9-9a2 2 0 0 1 3 0l6 6a2 2 0 0 1 0 3l-8 8M7 8l9 9"/></svg>
+              <span data-zh="移除">Remove</span>
+            </button>
+          </div>
+        </div>
+        <div class="demo">
+          <div class="panes">
+            <div class="pane">
+              <div class="pane-bar">
+                <label for="source" data-zh="输入文本">Input text</label>
+                <button class="reset" id="reset">
+                  <svg class="icon" viewBox="0 0 24 24"><path d="M3 4v6h6m-6 0a9 9 0 1 1 1.5 7"/></svg>
+                  <span data-zh="重置">Reset</span>
+                </button>
+              </div>
+              <textarea id="source" maxlength="3000" spellcheck="false" placeholder="Enter text to try the filter…" data-zh-placeholder="在此输入要过滤的文本…">Watch out for spam and phishing links.
+请警惕网络诈骗。</textarea>
+            </div>
+            <div class="flow" aria-hidden="true"><svg class="icon"><use href="#arrow"/></svg></div>
+            <div class="pane">
+              <div class="pane-bar">
+                <span data-zh="输出结果">Output</span>
+                <span id="matches" role="status"></span>
+                <button class="copy" data-copy="result" aria-label="Copy output" data-zh-label="复制输出">
+                  <svg class="icon"><use href="#copy"/></svg>
+                </button>
+              </div>
+              <div id="result" tabindex="0"></div>
+            </div>
+          </div>
+          <div class="dictionary">
+            <span class="dict-label"><svg class="icon"><use href="#book"/></svg><span data-zh="词库">Dictionary</span></span>
+            <div id="words"></div>
+            <form id="add-word">
+              <input id="word" aria-label="New dictionary word" data-zh-label="新词条" placeholder="New word" data-zh-placeholder="输入词条" maxlength="64" autocomplete="off">
+              <button><span aria-hidden="true">+</span><span data-zh="添加词条">Add word</span></button>
+            </form>
+          </div>
+        </div>
+        <p class="note"><svg class="icon" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
+          <span data-zh="本地演示仅精确匹配原文，区分大小写。">This demo runs in your browser and uses case-sensitive, exact matches only.</span>
+        </p>
+      </div>
+    </section>
+
+    <section class="features" id="features" aria-labelledby="features-title">
+      <div class="wrap">
+        <div class="section-bar">
+          <h2 id="features-title">
+            <svg class="pixel" viewBox="0 0 32 30" aria-hidden="true">
+              <path fill="#231f20" d="M17 0h11v3h-2v3h-2v3h-2v2h6v3h-3v3h-3v3h-3v3h-3v3h-3v3H7v-3h2v-4h2v-4H4v-3h2v-3h2V9h2V6h2V3h2V0z"/>
+              <path fill="#ff6619" d="M15 2h9v1h-2v3h-2v3h-2v4h6v1h-3v3h-3v3h-3v3h-3v-1h1v-4h1v-2H8v-3h2v-3h2V7h2V4h1z"/>
+            </svg>
+            <span data-zh="核心功能">Features</span>
+          </h2>
+          <a class="text-link" href="https://docs.rs/sensitive-rs/latest/sensitive_rs/struct.Filter.html"><span data-zh="API 参考">API reference</span><svg class="icon external"><use href="#external"/></svg></a>
+        </div>
+        <div class="feature-grid">
+          <article>
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="12" cy="19" r="2.5"/><path d="M6 8v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8m-6 4v4"/></svg>
+            <h3 data-zh="自动选择匹配算法">Adaptive matching</h3>
+            <p data-zh="最多 100 个模式时使用 Wu-Manber，超过 100 个自动切换为 Aho-Corasick。你也可以手动指定 Regex。">The engine picks Wu-Manber for up to 100 patterns and Aho-Corasick for larger sets. You can also select Regex manually.</p>
+          </article>
+          <article>
+            <svg class="icon" viewBox="0 0 24 24"><path d="M2 5h12M8 2v3M12 5c-1 5-4 9-10 12m2-9c1 3 3 5 6 7m2 6 5-12 5 12m-8-4h6"/></svg>
+            <h3 data-zh="拼音和形似字识别">Chinese variants</h3>
+            <p data-zh="在词库中加入“赌博”，即可识别拼音 dubo 和形似字写法“睹博”。首个匹配结果中的 is_variant 标识能区分变体与原词。">Match a word like 赌博 by its pinyin (dubo) or similar characters (睹博). Check <code>is_variant</code> to see if the first match was a variant.</p>
+          </article>
+          <article>
+            <svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><path class="knobs" d="M7 4h3v4H7zm7 6h3v4h-3zM8 16h3v4H8z"/></svg>
+            <h3 data-zh="自定义过滤规则">Custom filtering</h3>
+            <p data-zh="用正则表达式指定匹配前要忽略的字符，再将精确命中的词逐字替换或整词移除。">Choose which characters to ignore with a noise regex. Mask each character of an exact match or remove the entire word.</p>
+          </article>
+          <article>
+            <svg class="icon" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7zm-10 10 10 5 10-5M2 17l10 5 10-5"/></svg>
+            <h3 data-zh="批量与流式处理">Batches and streams</h3>
+            <p data-zh="用 find_all_batch 批量检查消息，也可以用 find_all_streaming 逐行读取大文件。">Check a batch of messages with <code>find_all_batch</code> or read a large file line by line with <code>find_all_streaming</code>.</p>
+          </article>
+          <article>
+            <svg class="icon" viewBox="0 0 24 24"><path d="M3 6h13m-4-4 4 4-4 4M3 18h13m-4-4 4 4-4 4M19 3h2v18h-2"/></svg>
+            <h3 data-zh="并行搜索与缓存">Parallel search and caching</h3>
+            <p data-zh="默认启用 Rayon 并行处理批量请求。LRU 缓存可复用近期查询的匹配结果。">Process batches in parallel with Rayon, enabled by default. An LRU cache reuses results for repeated searches.</p>
+          </article>
+          <article>
+            <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M9 21h6m-3-4v4M9 7l-3 3 3 3m6-6 3 3-3 3"/></svg>
+            <h3 data-zh="跨平台支持">Cross-platform support</h3>
+            <p data-zh="支持原生 Rust、命令行和 WebAssembly。可选用 Tokio 异步加载词库，或试用 no_std 核心匹配。">Run natively, from the CLI, or in WebAssembly. Opt into async loading with Tokio or try experimental <code>no_std</code> matching.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="quick" id="quick-start" aria-labelledby="quick-title">
+      <div class="wrap quick-grid">
+        <div>
+          <h2 id="quick-title">
+            <svg class="pixel" viewBox="0 0 32 28" aria-hidden="true">
+              <path fill="#272224" d="M2 1h20v3h6v3h3v16h-2v3H3v-2H1V3h1z"/>
+              <path fill="#ff6319" d="M3 3h17v3h6v2H9v2H7v2H3zm0 11h6v-2h2v-2h18v12h-2v2H4v-2H3z"/>
+              <path fill="white" d="M6 5h9v2H6zm8 11h10v2H14zm0 4h6v2h-6z"/>
+            </svg>
+            <span data-zh="快速开始">Quick start</span>
+          </h2>
+          <p id="guide-rust" data-zh="在 Cargo 项目中运行 cargo add sensitive-rs，将示例粘贴到 src/main.rs，再执行 cargo run 验证替换结果。">Run <code>cargo add sensitive-rs</code> in a Cargo project. Paste the example into <code>src/main.rs</code> and run <code>cargo run</code> to check the masked text.</p>
+          <p id="guide-cli" data-zh="在 Bash 或 Zsh 中安装命令行工具，创建每行一个词的临时词库。用 check 查找敏感词，用 replace 逐字替换。" hidden>In Bash or Zsh, install the CLI and create a temporary dictionary with one word per line. Run <code>check</code> to find the words and <code>replace</code> to mask them.</p>
+          <p id="guide-wasm" data-zh="关闭默认特性并启用 wasm。在 WebAssembly 中，用 load_words 从内存加载词库，每行一个词。" hidden>Disable the default features and enable <code>wasm</code>. Use <code>load_words</code> to load a dictionary directly from memory, one word per line.</p>
+          <a class="text-link" href="https://github.com/houseme/sensitive-rs/tree/main/examples"><span data-zh="浏览更多示例">Browse examples</span><svg class="icon external"><use href="#external"/></svg></a>
+        </div>
+        <div class="snippet">
+          <div class="snippet-bar">
+            <div role="group" aria-label="Example" data-zh-label="示例">
+              <button data-example="rust" aria-pressed="true">Rust</button>
+              <button data-example="cli" aria-pressed="false">CLI</button>
+              <button data-example="wasm" aria-pressed="false">WebAssembly</button>
+            </div>
+            <button class="copy" data-copy="snippet" aria-label="Copy code" data-zh-label="复制代码"><svg class="icon"><use href="#copy"/></svg></button>
+          </div>
+          <pre id="rust" tabindex="0"><code><i>// cargo add sensitive-rs</i>
+<b>use</b> sensitive_rs::Filter;
+
+<b>fn</b> main() {
+    <b>let mut</b> filter = Filter::new();
+    filter.add_words(&amp;[<span>"spam"</span>, <span>"诈骗"</span>]);
+
+    <b>let</b> text = <span>"spam 和诈骗"</span>;
+    assert!(filter.validate(text).0);
+    <b>let</b> masked = filter.replace(text, <span>'*'</span>);
+    assert_eq!(masked, <span>"**** 和**"</span>);
+}</code></pre>
+          <pre id="cli" tabindex="0" hidden><code>cargo install sensitive-rs --features cli
+dict=$(mktemp)
+printf <span>'spam\n诈骗\n'</span> &gt; "$dict"
+
+sensitive check --dict "$dict" <span>"spam 和诈骗"</span>
+sensitive replace --dict "$dict" <span>'*'</span> <span>"spam 和诈骗"</span>
+<i># **** 和**</i></code></pre>
+          <pre id="wasm" tabindex="0" hidden><code><i>// Cargo.toml → [dependencies]</i>
+<i>// sensitive-rs = { version = "1.3", default-features = false, features = ["wasm"] }</i>
+
+<b>use</b> sensitive_rs::WasmFilter;
+
+<b>pub fn</b> mask(text: &amp;str) -&gt; String {
+    <b>let mut</b> filter = WasmFilter::new();
+    filter.load_words(<span>"spam\n诈骗"</span>);
+    filter.replace(text, <span>'*'</span>)
+}</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="wrap">
+      <a class="brand" href="#overview"><img src="asset/crab.svg" alt="" width="36" height="27">sensitive-rs</a>
+      <span class="licenses">
+        <a href="https://github.com/houseme/sensitive-rs/blob/main/LICENSE-MIT">MIT</a>
+        <span data-zh="或">or</span>
+        <a href="https://github.com/houseme/sensitive-rs/blob/main/LICENSE-APACHE">Apache-2.0</a>
+      </span>
+      <div class="resources">
+        <a href="https://crates.io/crates/sensitive-rs">crates.io</a>
+        <a href="https://docs.rs/sensitive-rs/">docs.rs</a>
+        <a href="https://github.com/houseme/sensitive-rs">GitHub</a>
+      </div>
+    </div>
+  </footer>
+  <div id="message" role="status"></div>
+</body>
+</html>

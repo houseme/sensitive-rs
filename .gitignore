@@ -26,3 +26,5 @@ Cargo.lock
 .editorconfig
 .autocorrect
 docs/*
+!docs/index.html
+!docs/asset/
