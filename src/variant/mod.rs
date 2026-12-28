@@ -31,7 +31,7 @@ pub struct VariantDetector {
     shape_words: Vec<(String, Box<[char]>)>,
     /// Char → indices into `shape_words` whose first char equals the key or is
     /// shape-confusable with it; anchors the substring shape scan.
-    shape_index: HashMap<char, SmallVec<[u32; 4]>>,
+    shape_index: HashMap<char, SmallVec<u32, 4>>,
     /// Words registered via [`VariantDetector::add_word`]; unregistered words passed to
     /// [`VariantDetector::detect`] fall back to the legacy per-word computation.
     registered: HashSet<String>,
@@ -154,7 +154,7 @@ impl VariantDetector {
         if let Some(first) = word.chars().next() {
             let idx = self.shape_words.len() as u32;
             self.shape_words.push((word.to_string(), word.chars().collect()));
-            let mut keys: SmallVec<[char; 8]> = SmallVec::new();
+            let mut keys: SmallVec<char, 8> = SmallVec::new();
             keys.push(first);
             if let Some(confusables) = self.shape_map.get(&first) {
                 keys.extend(confusables.iter().copied());

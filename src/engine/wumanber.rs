@@ -61,7 +61,7 @@ pub struct WuManber {
     min_len: usize,
     block_size: usize,
     shift_table: HashMap<u64, usize>,
-    hash_table: HashMap<u64, SmallVec<[usize; 4]>>,
+    hash_table: HashMap<u64, SmallVec<usize, 4>>,
     space_handling: SpaceHandling,
 }
 
@@ -356,7 +356,7 @@ impl WuManber {
         }
 
         // Stack buffer covers typical short texts without touching the heap.
-        let chars: SmallVec<[char; 64]> = text.chars().collect();
+        let chars: SmallVec<char, 64> = text.chars().collect();
         let text_len = chars.len();
 
         if text_len < self.min_len {
@@ -459,7 +459,7 @@ impl WuManber {
             return self.search_all_with_preprocessing(text);
         }
 
-        let chars: SmallVec<[char; 64]> = text.chars().collect();
+        let chars: SmallVec<char, 64> = text.chars().collect();
         let mut results = Vec::new();
         let mut found_indices = HashSet::new();
         self.scan_core(&chars, |pattern_idx, _start, _len| {
@@ -619,7 +619,7 @@ impl WuManber {
         }
 
         // Stack buffer covers typical short texts without touching the heap.
-        let chars: SmallVec<[char; 64]> = text.chars().collect();
+        let chars: SmallVec<char, 64> = text.chars().collect();
         // char index -> byte offset (O(n) once). A trailing sentinel = text.len()
         // lets a match ending at the last char resolve to the end of the text.
         let mut char_to_byte: Vec<usize> = text.char_indices().map(|(b, _)| b).collect();
@@ -684,7 +684,7 @@ impl WuManber {
         let hash_table_memory = self
             .hash_table
             .iter()
-            .map(|(_k, v)| size_of::<u64>() + size_of::<SmallVec<[usize; 4]>>() + v.len() * size_of::<usize>())
+            .map(|(_k, v)| size_of::<u64>() + size_of::<SmallVec<usize, 4>>() + v.len() * size_of::<usize>())
             .sum::<usize>();
 
         let pattern_set_memory = self.pattern_set.len() * size_of::<Arc<String>>();
